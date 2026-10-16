@@ -147,19 +147,21 @@ export function Header() {
             </button>
 
             <div className="flex flex-col items-center gap-8 text-center">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="font-display text-display-md font-medium text-charcoal hover:text-accent transition-colors"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              ))}
+              <div className="flex flex-wrap items-center justify-center gap-2 text-center w-full px-2 lg:hidden" aria-label="Primary navigation">
+                {navItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="font-display text-display-md font-medium text-charcoal hover:text-accent transition-colors whitespace-nowrap"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
             </div>
 
-            <div className="flex items-center gap-8 pt-8">
+            <div className="flex items-center justify-center gap-8 pt-8 w-full px-2 lg:hidden">
               <a
                 href="https://github.com/MehadiHassanU"
                 target="_blank"

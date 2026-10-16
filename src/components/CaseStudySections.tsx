@@ -18,7 +18,7 @@ export function CaseStudySections({ sections }: CaseStudySectionsProps) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.6, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
     >
-      {sections.map((section, index) => (
+      {sections.map((section) => (
         <motion.section
           key={section.id}
           id={section.id}
@@ -26,12 +26,12 @@ export function CaseStudySections({ sections }: CaseStudySectionsProps) {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.5, delay: index * 0.06 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="swiss-card-soft">
             <div className="flex items-center gap-4 px-6 lg:px-8 py-4 border-b border-silver">
-              <span className="font-display text-display-md font-medium text-charcoal/20 leading-none">
-                {String(index + 1).padStart(2, "0")}
+              <span className="font-display text-display-md font-medium text-charcoal/20 leading-none" aria-hidden="true" tabIndex={-1}>
+                {String(sections.indexOf(section) + 1).padStart(2, "0")}
               </span>
               <span className="w-1 h-6 bg-accent shrink-0" aria-hidden="true" />
               <h2 className="font-display text-section font-medium text-charcoal">{section.title}</h2>
