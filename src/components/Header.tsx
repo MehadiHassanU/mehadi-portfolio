@@ -1,47 +1,87 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { GitBranch, Link as LinkIcon, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { GitBranch, Link as LinkIcon, Menu, Search, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { EditionToggle } from "./edition/EditionToggle";
+import { ScrollProgress } from "./motion/ScrollProgress";
+import { issue, nav, profile } from "@/lib/site";
+import type { ProjectSummary } from "@/lib/projects";
 
-const navItems = [
-  { href: "/#work", label: "Work" },
-  { href: "/background", label: "Background" },
-  { href: "/#beyond", label: "Beyond Code" },
-  { href: "/cv", label: "CV" },
-  { href: "/contact", label: "Contact" },
-];
+const CommandPalette = dynamic(
+  () => import("./command/CommandPalette").then((m) => m.CommandPalette),
+  { ssr: false }
+);
 
-export function Header() {
+interface HeaderProps {
+  projects?: ProjectSummary[];
+}
+
+export function Header({ projects = [] }: HeaderProps) {
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const menuPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Escape closes the menu and the page behind the overlay must not scroll
-  // while it is open. Focus is NOT restored here: the panel keeps mounted
-  // through its 0.3s exit animation, so restoring early gets undone when it
-  // finally unmounts. AnimatePresence.onExitComplete handles it instead.
+  // ⌘K / Ctrl-K opens the palette from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  const closePalette = () => {
+    setPaletteOpen(false);
+    searchButtonRef.current?.focus();
+  };
+
+  // Mobile menu: Escape closes, page behind must not scroll, focus is
+  // trapped inside the panel and restored to the button on exit
+  // (AnimatePresence.onExitComplete — restoring earlier gets undone).
   useEffect(() => {
     if (!mobileOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMobileOpen(false);
+      if (event.key === "Tab" && menuPanelRef.current) {
+        const focusable = menuPanelRef.current.querySelectorAll<HTMLElement>(
+          "a[href], button:not([disabled])"
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
+    menuPanelRef.current?.querySelector<HTMLElement>("button")?.focus();
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
@@ -49,141 +89,190 @@ export function Header() {
     };
   }, [mobileOpen]);
 
+  // Palette: lock scroll and inert the page underneath.
+  useEffect(() => {
+    if (!paletteOpen) return;
+    const main = document.getElementById("main-content") as HTMLElement & { inert?: boolean } | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    if (main) main.inert = true;
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (main) main.inert = false;
+    };
+  }, [paletteOpen]);
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-background-color duration-300 ${
-        scrolled ? "bg-swiss/95 backdrop-blur-sm border-b border-charcoal" : "bg-transparent"
-      }`}
-      role="banner"
-    >
-      <nav
-        className="max-w-[1280px] mx-auto px-6 md:px-12 lg:px-16 h-16 lg:h-20 flex items-center justify-between gap-8"
-        aria-label="Main navigation"
+    <>
+      <ScrollProgress />
+      <header
+        className={`site-header-vt fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+          scrolled ? "bg-swiss/95 backdrop-blur-sm border-b border-charcoal" : "bg-transparent"
+        }`}
+        role="banner"
       >
-        {/* Logo / Name — single line, never wraps */}
-        <Link
-          href="/"
-          className="flex items-center gap-3 shrink-0 group"
-          aria-label="MD. Mehadi Hassan — Home"
+        <nav
+          className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-6 px-6 md:px-12 lg:h-20 lg:px-16"
+          aria-label="Main navigation"
         >
-          <span className="w-3 h-3 bg-accent shrink-0" aria-hidden="true" />
-          <span className="font-body text-meta text-charcoal uppercase font-medium whitespace-nowrap group-hover:text-accent transition-colors">
-            MD. MEHADI HASSAN
-          </span>
-        </Link>
+          <Link
+            href="/"
+            className="group flex shrink-0 items-center gap-3"
+            aria-label="MD. Mehadi Hassan — Home"
+            transitionTypes={["nav-back"]}
+          >
+            <span className="h-3 w-3 shrink-0 bg-accent" aria-hidden="true" />
+            <span className="whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-charcoal transition-colors group-hover:text-accent">
+              {profile.shortName}
+            </span>
+          </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-8">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="font-body text-meta text-slate uppercase hover:text-accent transition-colors relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[1px] after:bg-accent after:transition-width hover:after:w-full whitespace-nowrap"
+          <div className="hidden items-center gap-8 lg:flex">
+            {nav.map((item) => {
+              const route = item.href.split("#")[0] || "/";
+              const isCurrent = route !== "/" && pathname === route;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  transitionTypes={["nav-forward"]}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={`relative whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.18em] transition-colors after:absolute after:-bottom-1 after:left-0 after:h-px after:bg-accent after:transition-all hover:after:w-full ${
+                    isCurrent ? "text-accent after:w-full" : "text-slate hover:text-accent after:w-0"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-4 sm:gap-5">
+            <button
+              ref={searchButtonRef}
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+              aria-haspopup="dialog"
+              className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-slate transition-colors hover:text-accent sm:inline-flex"
             >
-              {item.label}
-            </Link>
-          ))}
-        </div>
+              <Search className="h-4 w-4" aria-hidden="true" />
+              <kbd className="border border-silver px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+            </button>
+            <span className="hidden md:inline-block">
+              <EditionToggle />
+            </span>
+            <span className="hidden items-center gap-4 lg:flex" aria-hidden={false}>
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cool transition-colors hover:text-accent"
+                aria-label="GitHub"
+              >
+                <GitBranch className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-cool transition-colors hover:text-accent"
+                aria-label="LinkedIn"
+              >
+                <LinkIcon className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </span>
+            <button
+              ref={menuButtonRef}
+              className="p-2 text-charcoal transition-colors hover:text-accent lg:hidden"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+            >
+              <Menu className="h-6 w-6" aria-hidden="true" />
+            </button>
+          </div>
+        </nav>
+      </header>
 
-        {/* Desktop Social */}
-        <div className="hidden lg:flex items-center gap-5 shrink-0">
-          <a
-            href="https://github.com/MehadiHassanU"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-cool hover:text-accent transition-colors"
-            aria-label="GitHub"
-          >
-            <GitBranch className="w-4 h-4" aria-hidden="true" />
-          </a>
-          <a
-            href="https://linkedin.com/in/mehadihassanu"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-cool hover:text-accent transition-colors"
-            aria-label="LinkedIn"
-          >
-            <LinkIcon className="w-4 h-4" aria-hidden="true" />
-          </a>
-        </div>
+      {paletteOpen && (
+        <CommandPalette open={paletteOpen} onClose={closePalette} projects={projects} />
+      )}
 
-        {/* Mobile Menu Button */}
-        <button
-          ref={menuButtonRef}
-          className="lg:hidden p-2 text-charcoal hover:text-accent transition-colors"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={mobileOpen}
-        >
-          <Menu className="w-6 h-6" aria-hidden="true" />
-        </button>
-      </nav>
-
-      {/* Mobile Menu Overlay */}
       <AnimatePresence onExitComplete={() => menuButtonRef.current?.focus()}>
         {mobileOpen && (
           <motion.div
-            // AnimatePresence can only run the exit animation -- and actually
-            // unmount the overlay -- if its child has a key. Without one the
-            // panel stayed in the DOM at opacity 1 and silently swallowed every
-            // click across the top of the viewport on mobile.
             key="mobile-menu"
-            className="fixed inset-0 z-50 bg-swiss flex flex-col items-center justify-center gap-12 px-6"
+            ref={menuPanelRef}
+            className="fixed inset-0 z-[105] flex flex-col bg-swiss px-6 py-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             role="dialog"
             aria-modal="true"
-            aria-label="Navigation menu"
+            aria-label="Contents — navigation menu"
           >
-            <button
-              ref={closeButtonRef}
-              className="absolute top-6 right-6 p-2 text-charcoal hover:text-accent transition-colors"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close menu"
-            >
-              <X className="w-8 h-8" aria-hidden="true" />
-            </button>
-
-            <div className="flex flex-col items-center gap-8 text-center">
-              <div className="flex flex-wrap items-center justify-center gap-2 text-center w-full px-2 lg:hidden" aria-label="Primary navigation">
-                {navItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="font-display text-display-md font-medium text-charcoal hover:text-accent transition-colors whitespace-nowrap"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate">
+                Contents · {issue.number} · {issue.year}
+              </span>
+              <button
+                className="p-2 text-charcoal transition-colors hover:text-accent"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+              >
+                <X className="h-8 w-8" aria-hidden="true" />
+              </button>
             </div>
 
-            <div className="flex items-center justify-center gap-8 pt-8 w-full px-2 lg:hidden">
-              <a
-                href="https://github.com/MehadiHassanU"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate hover:text-accent transition-colors"
-                aria-label="GitHub"
+            <nav aria-label="Mobile navigation" className="flex flex-1 flex-col justify-center gap-2">
+              {nav.map((item, i) => (
+                <motion.div
+                  key={item.href}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.05 + i * 0.06, duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <Link
+                    href={item.href}
+                    transitionTypes={["nav-forward"]}
+                    className="group flex items-baseline gap-4 border-b border-silver py-4"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <span className="font-mono text-[11px] text-accent">0{i + 1}</span>
+                    <span className="font-display text-display-md font-medium text-charcoal transition-colors group-hover:text-accent">
+                      {item.label}
+                    </span>
+                  </Link>
+                </motion.div>
+              ))}
+            </nav>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-charcoal pt-6">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setPaletteOpen(true);
+                }}
+                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-slate hover:text-accent"
               >
-                <GitBranch className="w-7 h-7" aria-hidden="true" />
-              </a>
-              <a
-                href="https://linkedin.com/in/mehadihassanu"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate hover:text-accent transition-colors"
-                aria-label="LinkedIn"
-              >
-                <LinkIcon className="w-7 h-7" aria-hidden="true" />
-              </a>
+                <Search className="h-4 w-4" aria-hidden="true" /> Search · ⌘K
+              </button>
+              <EditionToggle />
+              <div className="flex items-center gap-5">
+                <a href={profile.github} target="_blank" rel="noopener noreferrer" className="text-slate hover:text-accent" aria-label="GitHub">
+                  <GitBranch className="h-6 w-6" aria-hidden="true" />
+                </a>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="text-slate hover:text-accent" aria-label="LinkedIn">
+                  <LinkIcon className="h-6 w-6" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }
