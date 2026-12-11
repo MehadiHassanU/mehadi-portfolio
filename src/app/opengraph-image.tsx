@@ -46,7 +46,7 @@ export default function OpenGraphImage() {
               color: SLATE,
             }}
           >
-            Portfolio
+            A Working Portrait — Issue 01 · 2026
           </div>
         </div>
 

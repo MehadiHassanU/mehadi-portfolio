@@ -8,6 +8,17 @@ import { Education } from "@/components/Education";
 import { Letter } from "@/components/home/Letter";
 import { Footer } from "@/components/Footer";
 import { getProjectSummaries } from "@/lib/projects";
+import { profile } from "@/lib/site";
+
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Computer Science Student",
+  email: profile.email,
+  sameAs: [profile.github, profile.linkedin],
+  alumniOf: { "@type": "CollegeOrUniversity", name: profile.institution },
+};
 
 export const metadata: Metadata = {
   title: "Background — MD. Mehadi Hassan",
@@ -18,6 +29,10 @@ export const metadata: Metadata = {
 export default function BackgroundPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      />
       <Header projects={getProjectSummaries()} />
       <main id="main-content" className="flex-1 pt-20">
         <section className="section" aria-labelledby="background-heading">

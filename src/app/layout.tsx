@@ -50,6 +50,18 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl ?? "http://localhost:3000"),
   title,
   description,
+  keywords: [
+    "MD. Mehadi Hassan",
+    "Computer Science",
+    "East West University",
+    "Artificial Intelligence",
+    "Data Science",
+    "Machine Learning",
+    "Next.js",
+    "Portfolio",
+  ],
+  authors: [{ name: "MD. Mehadi Hassan", url: "https://github.com/MehadiHassanU" }],
+  creator: "MD. Mehadi Hassan",
   alternates: { canonical: "/" },
   openGraph: {
     title,
