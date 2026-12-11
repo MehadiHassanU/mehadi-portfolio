@@ -17,8 +17,44 @@
   --border: var(--cool-gray);
   --accent: var(--swiss-red);
 
-  /* Typography */
+  /* Typography (next/font variables override the fallbacks when loaded) */
   --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-plex-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  color-scheme: light;
+}
+
+/* Night Edition — same seven colours, roles remapped.
+   Components use the raw palette utilities (text-charcoal, bg-swiss,
+   border-silver…), so remapping the variables inverts the whole site
+   without touching a single class. Print forces the day values back. */
+[data-theme="night"] {
+  --swiss-charcoal: #f7f7f5;
+  --graphite: #c7c7c7;
+  --slate-gray: #c7c7c7;
+  --cool-gray: #8a8a8a;
+  --silver-gray: #5c5c5c;
+  --swiss-white: #252525;
+  color-scheme: dark;
+}
+
+[data-theme="night"] .swiss-card,
+[data-theme="night"] .swiss-card-soft {
+  background: #3a3a3a;
+}
+
+@media print {
+  :root,
+  [data-theme="night"] {
+    --swiss-charcoal: #252525;
+    --graphite: #3a3a3a;
+    --slate-gray: #5c5c5c;
+    --cool-gray: #8a8a8a;
+    --silver-gray: #c7c7c7;
+    --swiss-white: #f7f7f5;
+    color-scheme: light;
+  }
 }
 
 /* Tailwind v4 theme — ALL design tokens live here (tailwind.config.ts is NOT loaded in v4) */
@@ -39,6 +75,8 @@
   /* Fonts */
   --font-display: var(--font-inter);
   --font-body: var(--font-inter);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-plex-mono);
 
   /* Fluid type scale */
   --text-display-xl: clamp(3rem, 7vw, 6.5rem);
@@ -73,10 +111,159 @@
   --text-meta: clamp(0.6875rem, 0.8vw, 0.8125rem);
   --text-meta--line-height: 1.5;
   --text-meta--letter-spacing: 0.15em;
+
+  /* Serif voice — Instrument Serif, used sparingly for the personal layer */
+  --text-serif-xl: clamp(1.75rem, 3vw, 2.5rem);
+  --text-serif-xl--line-height: 1.18;
+  --text-serif-lg: clamp(1.375rem, 2vw, 1.75rem);
+  --text-serif-lg--line-height: 1.35;
+  --text-serif-md: clamp(1.125rem, 1.5vw, 1.375rem);
+  --text-serif-md--line-height: 1.45;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+section[id],
+article[id] {
+  scroll-margin-top: 96px;
+}
+
+/* Paper grain — fixed, decorative, never intercepts input. */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+[data-theme="night"] .grain-overlay {
+  mix-blend-mode: screen;
+  opacity: 0.35;
+}
+
+@media print {
+  .grain-overlay {
+    display: none;
+  }
+}
+
+/* Author Plate — dot-matrix monogram. The dot field is clipped to the glyph
+   shape, so the letters are literally made of registration dots. */
+.author-dots {
+  background-image: radial-gradient(currentColor 1.7px, transparent 1.8px);
+  background-size: 10px 10px;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--swiss-charcoal);
+  -webkit-text-fill-color: transparent;
+}
+
+.author-dots:hover {
+  animation: dots-drift 14s linear infinite;
+}
+
+@keyframes dots-drift {
+  to {
+    background-position: 100px 50px;
+  }
+}
+
+.drop-cap::first-letter {
+  font-family: var(--font-serif);
+  font-size: 3.4em;
+  line-height: 0.85;
+  float: left;
+  padding-right: 0.12em;
+  padding-top: 0.05em;
+  color: var(--swiss-red);
+}
+
+/* ================= VIEW TRANSITIONS =================
+   Root crossfade (fast out, gentler in, per the Next.js guide) plus
+   shared-element morphs for project plates named via inline
+   `view-transition-name: project-<slug>`. Unsupported browsers ignore
+   all of this and navigate instantly. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out 150ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation:
+    vt-fade-in 210ms ease-out 150ms both,
+    vt-blur-in 400ms ease-out both;
+}
+
+::view-transition-group(project-plate) {
+  animation-duration: 450ms;
+}
+
+.site-header-vt {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-blur-in {
+  from {
+    filter: blur(3px);
+  }
+  to {
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  .author-dots:hover {
+    animation: none;
+  }
 }
 
 /* Reduced-motion floor.
@@ -107,7 +294,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: var(--swiss-white);
+  color: #f7f7f5;
 }
 
 ::-webkit-scrollbar {
@@ -178,8 +365,8 @@ body {
 
 @media (min-width: 1024px) {
   .section {
-    padding-top: 96px;
-    padding-bottom: 96px;
+    padding-top: clamp(96px, 9vw, 128px);
+    padding-bottom: clamp(96px, 9vw, 128px);
   }
 }
 
