@@ -18,6 +18,11 @@ implementation: Trained gradient boosting regressors (XGBoost, LightGBM) with cr
 outcome: Trained on 53,940 Kaggle diamond records, gradient boosting reached an RMSE of roughly $200 on the holdout set. Feature importance put carat far ahead of everything else, with cut quality and colour next — physical size dominates price over grading. Log-transforming the skewed price target is what made the residuals behave; the ensemble then picked up the non-linear feature interactions a linear model misses on tabular data.
 learning: Feature engineering and target transformation significantly impact model performance on skewed data. Gradient boosting excels at capturing non-linear interactions in tabular datasets. Domain knowledge (e.g., carat^3 relationship with volume) guides effective feature creation.
 images: []
+discipline: "Data & ML"
+pullQuote: "Physical size dominates price over grading — carat far ahead of everything else."
+metric:
+  value: "~$200"
+  label: "Holdout RMSE on 53,940 Kaggle diamond records"
 ---
 
 # Diamond Price Predictor

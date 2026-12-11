@@ -14,6 +14,12 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Root-level scratch script, not part of the app.
     "check-lucide.js",
+    // Untracked local scratch (a remotion skill checkout lives here); it is
+    // not part of the portfolio and must not fail lint/typecheck.
+    "claude-remotion-skill/**",
+    ".claude/**",
+    ".cloud-attachments/**",
+    ".superpowers/**",
   ]),
 ]);
 

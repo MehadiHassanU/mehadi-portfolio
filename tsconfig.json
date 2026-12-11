@@ -30,5 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "claude-remotion-skill", ".claude", ".cloud-attachments", ".superpowers"]
 }
