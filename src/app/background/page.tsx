@@ -22,8 +22,9 @@ export default function BackgroundPage() {
       <main id="main-content" className="flex-1 pt-20">
         <section className="section" aria-labelledby="background-heading">
           <div className="editorial-grid">
-            <p className="col-span-12 lg:col-span-3 font-body text-meta text-slate uppercase tracking-widest">
-              Background
+            <p className="col-span-12 font-mono text-[11px] uppercase tracking-[0.2em] text-slate lg:col-span-3">
+              <span className="mr-2 inline-block h-2 w-2 bg-accent" aria-hidden="true" />
+              Background — The Longer Version
             </p>
             <div className="col-span-12 lg:col-span-9 lg:col-start-4">
               <DisplayHeading
@@ -32,10 +33,26 @@ export default function BackgroundPage() {
                 as="h1"
                 id="background-heading"
               />
-              <p className="mt-8 max-w-prose font-body text-body-lg text-slate">
+              <p className="drop-cap mt-8 max-w-prose font-body text-body-lg leading-relaxed text-slate">
                 Where the work came from — the degree, the years behind it, the
                 tools, and the direction things are heading.
               </p>
+              <nav aria-label="Background contents" className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+                {[
+                  { href: "#about", label: "About" },
+                  { href: "#trajectory", label: "Trajectory" },
+                  { href: "#skills", label: "Skills" },
+                  { href: "#education", label: "Education" },
+                ].map((l) => (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate underline-offset-4 transition-colors hover:text-accent hover:underline"
+                  >
+                    {l.label} ↓
+                  </a>
+                ))}
+              </nav>
             </div>
           </div>
         </section>

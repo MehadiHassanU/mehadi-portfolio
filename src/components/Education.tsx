@@ -56,23 +56,23 @@ export function Education({ number }: { number: string }) {
                 </div>
                 <dl className="space-y-4">
                   <div>
-                    <dt className="font-body text-meta text-cool uppercase">Program</dt>
+                    <dt className="font-body text-meta text-silver uppercase">Program</dt>
                     <dd className="font-body text-body-sm font-medium mt-1">B.Sc. Computer Science & Engineering</dd>
                   </div>
                   <div>
-                    <dt className="font-body text-meta text-cool uppercase">Major</dt>
+                    <dt className="font-body text-meta text-silver uppercase">Major</dt>
                     <dd className="font-body text-body-sm font-medium mt-1">Data Science</dd>
                   </div>
                   <div>
-                    <dt className="font-body text-meta text-cool uppercase">GPA</dt>
+                    <dt className="font-body text-meta text-silver uppercase">GPA</dt>
                     <dd className="font-body text-body-sm font-medium mt-1">4.92 / 5.00</dd>
                   </div>
                   <div>
-                    <dt className="font-body text-meta text-cool uppercase">Status</dt>
+                    <dt className="font-body text-meta text-silver uppercase">Status</dt>
                     <dd className="font-body text-body-sm font-medium mt-1">Expected Graduation — Mid-2027</dd>
                   </div>
                   <div>
-                    <dt className="font-body text-meta text-cool uppercase">English</dt>
+                    <dt className="font-body text-meta text-silver uppercase">English</dt>
                     <dd className="font-body text-body-sm font-medium mt-1">IELTS 7.5 — no band below 6.5</dd>
                   </div>
                 </dl>

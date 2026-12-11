@@ -1,66 +1,69 @@
 "use client";
 
-import { motion } from "motion/react";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { SectionLabel } from "./SectionLabel";
-import { ArrowDown } from "lucide-react";
+import { Reveal } from "./motion/Reveal";
 
 const stages = [
-  "COMPUTER SCIENCE",
-  "DATA SCIENCE",
-  "ARTIFICIAL INTELLIGENCE",
-  "REAL-WORLD PRODUCTS",
-  "TECHNOLOGY + BUSINESS",
-];
+  { label: "COMPUTER SCIENCE", note: "The degree — B.Sc. CS&E at East West University." },
+  { label: "DATA SCIENCE", note: "The major — models that hold up to a metric." },
+  { label: "ARTIFICIAL INTELLIGENCE", note: "The fascination — agents, automation, applied ML." },
+  { label: "REAL-WORLD PRODUCTS", note: "The habit — learning by building things that run." },
+  { label: "TECHNOLOGY + BUSINESS", note: "The direction — systems that survive contact with a real business." },
+] as const;
 
 /**
- * `number` is a prop rather than a literal because these sections now appear on
- * more than one route. Hard-coding it is how the numbering drifted out of sync
- * with page order the first time.
+ * Trajectory as a ruled timeline: a red line draws itself with scroll
+ * progress down the left rail. Reduced motion renders it fully drawn.
  */
 export function Trajectory({ number }: { number: string }) {
-  return (
-    <section className="section" aria-label="Trajectory">
-      <div className="editorial-grid">
-        {/* Row 1: label (cols 1–3) */}
-        <SectionLabel
-          number={number}
-          label="TRAJECTORY"
-          className="col-span-12 lg:col-span-3"
-        />
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start 75%", "end 55%"],
+  });
+  const scaleY = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
 
-        {/* Row 1 (same row, cols 4–12): numbered progression blocks */}
-        <motion.div
-          className="col-span-12 lg:col-span-9 lg:col-start-4 space-y-4"
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {stages.map((stage, index) => (
-            <motion.div
-              key={stage}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: index * 0.08 }}
-            >
-              <div className="swiss-card-soft flex items-center justify-between px-6 py-5">
-                <div className="flex items-center gap-6">
-                  <span className="font-display text-body font-medium text-charcoal/20 w-8 shrink-0">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="w-1 h-8 bg-accent shrink-0" aria-hidden="true" />
-                  <span className="font-display text-section font-medium text-charcoal leading-tight">
-                    {stage}
-                  </span>
-                </div>
-                {index < stages.length - 1 && (
-                  <ArrowDown className="w-4 h-4 text-cool shrink-0" aria-hidden="true" />
-                )}
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+  return (
+    <section id="trajectory" className="section" aria-label="Trajectory">
+      <div className="editorial-grid">
+        <SectionLabel number={number} label="TRAJECTORY" className="col-span-12 lg:col-span-3" />
+
+        <div ref={ref} className="relative col-span-12 lg:col-span-9 lg:col-start-4">
+          {/* Rail */}
+          <div className="absolute bottom-2 left-[7px] top-2 w-px bg-silver" aria-hidden="true" />
+          <motion.div
+            aria-hidden="true"
+            className="absolute bottom-2 left-[7px] top-2 w-px origin-top bg-accent"
+            style={{ scaleY: prefersReducedMotion ? 1 : scaleY }}
+          />
+
+          <ol className="relative">
+            {stages.map((stage, index) => (
+              <li key={stage.label} className="relative flex gap-6 pb-10 last:pb-0 sm:gap-8">
+                <span
+                  className={`relative z-10 mt-2 h-[15px] w-[15px] shrink-0 ${
+                    index === stages.length - 1 ? "bg-accent" : "border-2 border-charcoal bg-swiss"
+                  }`}
+                  aria-hidden="true"
+                />
+                <Reveal delay={index * 0.05} className="flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+                    <h3 className="font-display text-section font-medium leading-tight text-charcoal">
+                      {stage.label}
+                    </h3>
+                    <span className="font-mono text-[11px] text-accent">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 font-body text-body-sm text-slate">{stage.note}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );
