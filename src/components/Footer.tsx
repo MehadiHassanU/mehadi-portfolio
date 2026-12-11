@@ -12,7 +12,7 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-charcoal" role="contentinfo">
+    <footer className="site-footer border-t border-charcoal" role="contentinfo">
       <div className="h-1 bg-accent" aria-hidden="true" />
 
       <div className="editorial-grid items-start py-10 lg:py-12">
@@ -38,7 +38,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="col-span-12 mt-8 flex flex-wrap items-center gap-3 lg:col-span-2 lg:col-start-11 lg:mt-0 lg:justify-end">
+        <div className="col-span-12 mt-8 flex flex-wrap items-center gap-3 lg:col-span-3 lg:col-start-10 lg:mt-0 lg:justify-end">
           {socials.map((s) => (
             <a
               key={s.label}

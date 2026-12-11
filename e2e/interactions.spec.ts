@@ -124,6 +124,59 @@ test.describe("copy email", () => {
   });
 });
 
+test.describe("command palette focus trap", () => {
+  test("Tab stays inside the dialog and options are not tabbable", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+k");
+    const dialog = page.getByRole("dialog", { name: /command palette/i });
+    await expect(dialog).toBeVisible();
+
+    const optionTabIndexes = await dialog.getByRole("option").evaluateAll((els) =>
+      els.map((el) => el.getAttribute("tabindex"))
+    );
+    expect(optionTabIndexes.length).toBeGreaterThan(0);
+    expect(optionTabIndexes.every((v) => v === "-1")).toBe(true);
+
+    for (let i = 0; i < 8; i++) await page.keyboard.press("Tab");
+    const focusedInside = await dialog.evaluate((el) => el.contains(document.activeElement));
+    expect(focusedInside).toBe(true);
+    await page.keyboard.press("Escape");
+  });
+});
+
+test.describe("archive keyboard preview", () => {
+  test("focusing a row link shows its plate preview on screen", async ({ page }, testInfo) => {
+    // Coarse-pointer devices intentionally get tap-to-expand rows instead.
+    test.skip(testInfo.project.name === "mobile", "preview is a fine-pointer affordance");
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto("/work");
+    await page.getByRole("link", { name: /APPARELSYNC/i }).first().focus();
+    await page.waitForTimeout(600);
+    const preview = page.locator("figure.project-plate").last();
+    const box = await preview.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x).toBeLessThan(1440);
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y).toBeLessThan(1000);
+  });
+});
+
+test.describe("print", () => {
+  test("CV header (name + contact) remains visible in print media, night included", async ({ page }) => {
+    await page.goto("/cv");
+    await page.getByRole("button", { name: /switch to the night edition/i }).first().click();
+    await page.emulateMedia({ media: "print" });
+    const headerDisplay = await page.locator("header.print-block").evaluate(
+      (el) => getComputedStyle(el).display
+    );
+    expect(headerDisplay).not.toBe("none");
+    await expect(page.getByRole("heading", { name: /Mehadi Hassan/i })).toBeVisible();
+    const colorScheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+    expect(colorScheme).toContain("light");
+  });
+});
+
 test.describe("reduced motion", () => {
   test("content is present and interactive without animation", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

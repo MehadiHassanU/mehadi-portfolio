@@ -44,6 +44,39 @@
   background: #3a3a3a;
 }
 
+/* Night Edition: red (#D52B1E on #252525 = 3.06:1) is for graphics —
+   squares, rules, marks. Small accent-coloured TEXT becomes paper so
+   every 10–12px mono label still passes 4.5:1. Day mode is untouched. */
+[data-theme="night"] .text-accent,
+[data-theme="night"] .hover\:text-accent:hover,
+[data-theme="night"] .group:hover .group-hover\:text-accent,
+[data-theme="night"] .group:focus-within .group-focus-within\:text-accent,
+[data-theme="night"] .group:hover .group-hover\:hover\:text-accent:hover {
+  color: #f7f7f5;
+}
+
+/* Paper text on red hover fills (4.67:1) instead of ink text (3.06:1). */
+[data-theme="night"] .hover\:bg-accent:hover,
+[data-theme="night"] .group:hover .group-hover\:bg-accent,
+[data-theme="night"] .group:focus-within .group-focus-within\:bg-accent {
+  color: #f7f7f5;
+}
+
+[data-theme="night"] .swiss-tag:hover {
+  border-color: #f7f7f5;
+  color: #f7f7f5;
+}
+
+[data-theme="night"] ::selection {
+  background: var(--swiss-red);
+  color: #f7f7f5;
+}
+
+/* Schematic labels drawn in red lift to paper at night. */
+[data-theme="night"] .project-plate svg text[fill="var(--swiss-red)"] {
+  fill: #f7f7f5;
+}
+
 @media print {
   :root,
   [data-theme="night"] {
@@ -203,8 +236,74 @@ article[id] {
     vt-blur-in 400ms ease-out both;
 }
 
-::view-transition-group(project-plate) {
+/* Shared plates carry view-transition-class "vt-shared" (set inline in
+   ProjectPlate); the class selector is how the group timing is targeted
+   for arbitrarily named pairs like project-<slug>. */
+::view-transition-group(.vt-shared) {
   animation-duration: 450ms;
+}
+
+/* Directional page moves. Link transitionTypes (nav-forward/nav-back)
+   arrive as active view-transition types; browsers without support for
+   the pseudo-class simply keep the crossfade above. */
+::view-transition-old(root):active-view-transition-type(nav-forward) {
+  animation:
+    vt-fade-out 150ms ease-out both,
+    vt-out-left 400ms ease-in-out both;
+}
+
+::view-transition-new(root):active-view-transition-type(nav-forward) {
+  animation:
+    vt-fade-in 210ms ease-out 150ms both,
+    vt-in-right 400ms ease-in-out both;
+}
+
+::view-transition-old(root):active-view-transition-type(nav-back) {
+  animation:
+    vt-fade-out 150ms ease-out both,
+    vt-out-right 400ms ease-in-out both;
+}
+
+::view-transition-new(root):active-view-transition-type(nav-back) {
+  animation:
+    vt-fade-in 210ms ease-out 150ms both,
+    vt-in-left 400ms ease-in-out both;
+}
+
+@keyframes vt-out-left {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: -48px;
+  }
+}
+
+@keyframes vt-in-right {
+  from {
+    translate: 48px;
+  }
+  to {
+    translate: 0;
+  }
+}
+
+@keyframes vt-out-right {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: 48px;
+  }
+}
+
+@keyframes vt-in-left {
+  from {
+    translate: -48px;
+  }
+  to {
+    translate: 0;
+  }
 }
 
 .site-header-vt {
@@ -441,39 +540,8 @@ body {
   margin: 0;
 }
 
-/* ============================================
-   CURIOSITY TICKER — news-style marquee band
-   Track holds two identical halves; translating
-   by exactly -50% produces a seamless loop.
-   ============================================ */
-
-@keyframes ticker-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.ticker-band {
-  --ticker-duration: 20s;
-}
-
-.ticker-track {
-  animation: ticker-scroll var(--ticker-duration, 20s) linear infinite;
-  will-change: transform;
-}
-
-/* Deliberately NO hover/focus pause: the band is decorative (the list is also
-   exposed as text above it) and the motion is what makes it read as a ticker.
-   Do not reintroduce an `animation-play-state: paused` rule here.
-   prefers-reduced-motion below is the only thing that stops it. */
-@media (prefers-reduced-motion: reduce) {
-  .ticker-track {
-    animation: none;
-  }
-}
+/* (The curiosity ticker was retired with the old homepage; the Now
+   ledger replaced it. No marquee CSS remains.) */
 
 .text-balance {
   text-wrap: balance;

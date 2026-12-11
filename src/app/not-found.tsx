@@ -22,7 +22,7 @@ export default function NotFound() {
                     Error 404 — Out of print
                   </p>
                 </div>
-                <p aria-hidden="true" className="font-display text-[clamp(5rem,14vw,9rem)] font-medium leading-none text-charcoal/15">
+                <p aria-hidden="true" className="font-display text-[clamp(5rem,14vw,9rem)] font-medium leading-none text-cool">
                   404
                 </p>
                 <h1 className="mb-6 mt-4 font-display text-display-lg font-medium text-charcoal">

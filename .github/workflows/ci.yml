@@ -31,21 +31,18 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Playwright (smoke + interactions + axe + visual)
-        run: npm run test:e2e
+      # Visual baselines are Windows-rendered (Committed *-win32.png), so
+      # they run in the dedicated windows job below. Everything else runs
+      # here on Linux.
+      - name: Playwright (smoke + interactions + axe)
+        run: npx playwright test e2e/smoke.spec.ts e2e/interactions.spec.ts e2e/a11y.spec.ts
         env:
           CI: true
 
-      - name: Lighthouse
+      - name: Lighthouse collect + assert (budgets gate the build)
         run: |
-          npm run start -- -p 3101 &
-          npx wait-on http://localhost:3101 --timeout 60000 || true
-          npx lighthouse http://localhost:3101/ \
-            --output=json --output-path=./lighthouse-home \
-            --chrome-flags="--headless=new --no-sandbox" \
-            --only-categories=performance,accessibility,best-practices,seo \
-            --throttling-method=devtools
-        continue-on-error: true
+          npx lhci collect
+          npx lhci assert
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -54,5 +51,37 @@ jobs:
           path: |
             playwright-report/
             test-results/
-            lighthouse-home*.json
+            .lighthouseci/
+          retention-days: 14
+
+  visual:
+    # Baselines in e2e/visual.spec.ts-snapshots are *-win32.png renders;
+    # running them on Linux would fail on missing *-linux.png baselines.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Playwright visual baselines (Windows)
+        run: npx playwright test e2e/visual.spec.ts
+        env:
+          CI: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-report
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 14

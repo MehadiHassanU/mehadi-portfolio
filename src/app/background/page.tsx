@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   title: "Background — MD. Mehadi Hassan",
   description:
     "Background, trajectory and education of MD. Mehadi Hassan, Computer Science student at East West University.",
+  alternates: { canonical: "/background" },
 };
 
 export default function BackgroundPage() {

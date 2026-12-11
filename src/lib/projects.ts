@@ -123,7 +123,7 @@ export function getDisciplines(): Array<{ discipline: Discipline; count: number 
   return [...counts.entries()].map(([discipline, count]) => ({ discipline, count }));
 }
 
-/** Previous/next in index order (newest first). `next` wraps to the index on the last project. */
+/** Previous/next in index order (newest first); undefined at the ends — callers render the archive fallback. */
 export function getProjectNeighbours(slug: string): {
   current: ProjectSummary | undefined;
   previous?: ProjectSummary;

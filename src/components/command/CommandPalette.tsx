@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { setEditionNight } from "../edition/EditionToggle";
+
+export const PRINT_CV_FLAG = "mehadi-print-cv";
 import { ArrowUpRight, CornerDownLeft } from "lucide-react";
 import { profile } from "@/lib/site";
 import type { ProjectSummary } from "@/lib/projects";
@@ -74,21 +77,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
         keywords: "night dark edition theme toggle paper ink",
         run: () => {
           onClose();
-          const root = document.documentElement;
-          const next = root.dataset.theme !== "night";
-          if (next) {
-            root.dataset.theme = "night";
-            root.style.colorScheme = "dark";
-          } else {
-            delete root.dataset.theme;
-            root.style.colorScheme = "light";
-          }
-          try {
-            localStorage.setItem("mehadi-edition", next ? "night" : "day");
-          } catch {
-            /* non-fatal */
-          }
-          window.dispatchEvent(new Event("edition-change"));
+          setEditionNight(document.documentElement.dataset.theme !== "night");
         },
       },
       {
@@ -114,8 +103,14 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
         keywords: "print cv pdf download resume",
         run: () => {
           onClose();
+          // The header prints once /cv has actually arrived (see Header) —
+          // never on a timer against a maybe-navigated page.
+          try {
+            sessionStorage.setItem(PRINT_CV_FLAG, "1");
+          } catch {
+            /* print flag is best-effort */
+          }
           router.push("/cv");
-          window.setTimeout(() => window.print(), 600);
         },
       },
       {
@@ -127,6 +122,17 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
         run: () => {
           onClose();
           window.open(profile.github, "_blank", "noopener,noreferrer");
+        },
+      },
+      {
+        id: "act-linkedin",
+        group: "Actions",
+        label: "Open LinkedIn",
+        hint: "in/mehadihassanu",
+        keywords: "linkedin profile social external",
+        run: () => {
+          onClose();
+          window.open(profile.linkedin, "_blank", "noopener,noreferrer");
         },
       },
       {
@@ -173,7 +179,12 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "ArrowDown") {
+      if (e.key === "Tab") {
+        // Single tabbable surface (the input; options are tabIndex=-1 and
+        // driven by arrows). Keep focus inside the dialog, always.
+        e.preventDefault();
+        inputRef.current?.focus();
+      } else if (e.key === "ArrowDown") {
         e.preventDefault();
         setActiveIndex((i) => Math.min(i + 1, filtered.length - 1));
       } else if (e.key === "ArrowUp") {
@@ -228,7 +239,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
             aria-controls="palette-list"
             aria-activedescendant={filtered[activeIndex] ? `palette-${filtered[activeIndex].id}` : undefined}
             autoComplete="off"
-            className="w-full bg-transparent font-body text-body text-charcoal placeholder:text-cool outline-none"
+            className="w-full bg-transparent font-body text-body text-charcoal placeholder:text-slate outline-none"
           />
           <kbd className="hidden sm:inline-block border border-silver px-1.5 py-0.5 font-mono text-[10px] text-slate">
             ESC
@@ -258,6 +269,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
                   type="button"
                   id={`palette-${item.id}`}
                   data-index={index}
+                  tabIndex={-1}
                   role="option"
                   aria-selected={isActive}
                   onMouseEnter={() => setActiveIndex(index)}

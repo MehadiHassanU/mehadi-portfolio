@@ -205,7 +205,10 @@ interface ProjectPlateProps {
  */
 export function ProjectPlate({ project, variant = "card", shared = false, className = "" }: ProjectPlateProps) {
   const vtStyle = shared
-    ? ({ viewTransitionName: `project-${project.slug}` } as CSSProperties)
+    ? ({
+        viewTransitionName: `project-${project.slug}`,
+        viewTransitionClass: "vt-shared",
+      } as CSSProperties)
     : undefined;
 
   return (

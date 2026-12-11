@@ -10,6 +10,7 @@ import {
   getProjectSummaries,
 } from "@/lib/projects";
 import { profile } from "@/lib/site";
+import { getSiteUrl } from "@/lib/site-url";
 
 interface WorkPageProps {
   params: Promise<{ slug: string }>;
@@ -70,9 +71,14 @@ export default async function WorkDetailPage({ params }: WorkPageProps) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-        { "@type": "ListItem", position: 2, name: "The Archive", item: "/work" },
-        { "@type": "ListItem", position: 3, name: project.meta.title, item: `/work/${slug}` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${getSiteUrl()}/` },
+        { "@type": "ListItem", position: 2, name: "The Archive", item: `${getSiteUrl()}/work` },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: project.meta.title,
+          item: `${getSiteUrl()}/work/${slug}`,
+        },
       ],
     },
   ];

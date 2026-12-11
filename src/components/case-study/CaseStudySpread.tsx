@@ -164,11 +164,15 @@ export function CaseStudySpread({ meta, slug, number, previous, next }: CaseStud
           )}
         </div>
 
-        {/* Chapters with rail — same grid row so the sticky rail can travel */}
-        <div className="col-span-12 mt-16 lg:col-span-3 lg:mt-24">
-          <ChapterRail chapters={chapters.map((c) => ({ id: c.id, label: c.label }))} />
-        </div>
-        <div className="col-span-12 mt-10 space-y-20 lg:col-span-9 lg:col-start-4 lg:mt-24 lg:space-y-24">
+        {/* Chapters with rail inside one wrapper: the sticky rail (both
+            the desktop rail and the mobile strip) can only travel while
+            its parent box scrolls past it, so rail + chapters must share
+            this container at every breakpoint. */}
+        <div className="relative col-span-12 mt-16 grid grid-cols-1 lg:mt-24 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-3">
+            <ChapterRail chapters={chapters.map((c) => ({ id: c.id, label: c.label }))} />
+          </div>
+          <div className="mt-10 space-y-20 lg:col-span-9 lg:col-start-4 lg:mt-0 lg:space-y-24">
           {chapters.map((chapter, i) => (
             <section key={chapter.id} id={chapter.id} aria-labelledby={`${chapter.id}-heading`}>
               <Reveal>
@@ -194,6 +198,7 @@ export function CaseStudySpread({ meta, slug, number, previous, next }: CaseStud
               </Reveal>
             </section>
           ))}
+          </div>
         </div>
 
         {/* Previous / Next */}

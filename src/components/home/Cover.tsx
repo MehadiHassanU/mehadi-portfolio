@@ -161,7 +161,7 @@ export function Cover() {
             href={profile.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-slate transition-colors hover:text-accent"
+            className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-charcoal transition-colors hover:text-accent"
             aria-label="GitHub (external)"
           >
             <GitBranch className="h-4 w-4" aria-hidden="true" /> GitHub
@@ -170,12 +170,12 @@ export function Cover() {
             href={profile.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-slate transition-colors hover:text-accent"
+            className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-charcoal transition-colors hover:text-accent"
             aria-label="LinkedIn (external)"
           >
             <LinkIcon className="h-4 w-4" aria-hidden="true" /> LinkedIn
           </a>
-          <span className="ml-auto hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-slate sm:flex">
+          <span className="ml-auto hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-charcoal sm:flex">
             Scroll
             <motion.span
               animate={prefersReducedMotion ? undefined : { y: [0, 5, 0] }}

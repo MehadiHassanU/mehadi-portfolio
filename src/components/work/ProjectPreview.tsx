@@ -28,7 +28,7 @@ export function ProjectPreview({
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[85] hidden lg:block"
+      className="pointer-events-none fixed left-0 top-0 z-[85]"
       style={{ x, y }}
       initial={{ opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -44,6 +44,7 @@ export function ProjectPreview({
             year: project.year,
           }}
           variant="thumb"
+          shared
         />
       </div>
     </motion.div>

@@ -17,9 +17,11 @@
     background: #ffffff !important;
   }
 
-  /* Hide every piece of site furniture. */
-  header,
-  footer,
+  /* Hide site furniture only — scoped to the Header/Footer components.
+     A bare `header` selector also matched the CV's own <header> identity
+     block and printed a nameless CV. */
+  .site-header,
+  .site-footer,
   .no-print {
     display: none !important;
   }

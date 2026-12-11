@@ -67,7 +67,7 @@ export function ChapterRail({ chapters }: { chapters: ChapterRef[] }) {
 
       <nav
         aria-label="Case study chapters"
-        className="sticky top-16 z-40 -mx-6 overflow-x-auto border-b border-silver bg-swiss/95 px-6 py-3 backdrop-blur-sm lg:hidden"
+        className="sticky top-16 z-40 -mx-6 overflow-x-auto border-b border-silver bg-swiss/95 px-6 py-3 backdrop-blur-sm md:-mx-12 md:px-12 lg:hidden"
       >
         <ol className="flex min-w-max gap-6">
           {chapters.map((c, i) => (

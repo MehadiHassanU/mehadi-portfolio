@@ -49,7 +49,10 @@ export function Practice() {
                   </p>
                   <ul className="mt-6 flex flex-wrap gap-2" aria-label={`Highlights at ${role.company}`}>
                     {role.highlights.map((h) => (
-                      <li key={h} className="swiss-tag font-mono normal-case tracking-normal">
+                      <li
+                        key={h}
+                        className="border border-silver bg-swiss px-2.5 py-1 font-mono text-[11px] text-slate"
+                      >
                         {h}
                       </li>
                     ))}

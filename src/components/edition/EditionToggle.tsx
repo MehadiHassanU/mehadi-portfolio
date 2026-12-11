@@ -6,6 +6,30 @@ import { Moon, Sun } from "lucide-react";
 export const THEME_STORAGE_KEY = "mehadi-edition";
 
 /**
+ * The one place that flips the edition. CSS owns `color-scheme` per
+ * theme (an inline style would defeat the print guard), and every
+ * theme-color meta is updated so browser chrome follows the toggle
+ * regardless of OS colour-scheme.
+ */
+export function setEditionNight(next: boolean) {
+  const root = document.documentElement;
+  if (next) {
+    root.dataset.theme = "night";
+  } else {
+    delete root.dataset.theme;
+  }
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next ? "night" : "day");
+  } catch {
+    /* private mode — the toggle simply will not persist */
+  }
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => meta.setAttribute("content", next ? "#252525" : "#F7F7F5"));
+  window.dispatchEvent(new Event("edition-change"));
+}
+
+/**
  * Night Edition toggle. The state lives on <html data-theme> (set before
  * paint by the inline script in the root layout), so this button only has
  * to flip the attribute, persist it, and announce the change. Chart/
@@ -21,25 +45,7 @@ export function EditionToggle({ compact = false }: { compact?: boolean }) {
     return () => window.removeEventListener("edition-change", sync);
   }, []);
 
-  const toggle = () => {
-    const root = document.documentElement;
-    const next = root.dataset.theme !== "night";
-    if (next) {
-      root.dataset.theme = "night";
-      root.style.colorScheme = "dark";
-    } else {
-      delete root.dataset.theme;
-      root.style.colorScheme = "light";
-    }
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, next ? "night" : "day");
-    } catch {
-      /* private mode — the toggle simply will not persist */
-    }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute("content", next ? "#252525" : "#F7F7F5");
-    window.dispatchEvent(new Event("edition-change"));
-  };
+  const toggle = () => setEditionNight(document.documentElement.dataset.theme !== "night");
 
   return (
     <button

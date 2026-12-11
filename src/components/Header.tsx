@@ -36,6 +36,19 @@ export function Header({ projects = [] }: HeaderProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Palette "Print CV": print only once /cv has actually arrived.
+  useEffect(() => {
+    if (pathname !== "/cv") return;
+    try {
+      if (sessionStorage.getItem("mehadi-print-cv") === "1") {
+        sessionStorage.removeItem("mehadi-print-cv");
+        window.print();
+      }
+    } catch {
+      /* sessionStorage unavailable — print simply does not auto-fire */
+    }
+  }, [pathname]);
+
   // ⌘K / Ctrl-K opens the palette from anywhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -50,7 +63,14 @@ export function Header({ projects = [] }: HeaderProps) {
 
   const closePalette = () => {
     setPaletteOpen(false);
-    searchButtonRef.current?.focus();
+    // The search trigger is hidden below sm — focusing a hidden button
+    // drops focus to <body>. Fall back to the menu button where needed.
+    const trigger = searchButtonRef.current;
+    if (trigger && trigger.offsetParent !== null) {
+      trigger.focus();
+    } else {
+      menuButtonRef.current?.focus();
+    }
   };
 
   // Mobile menu: Escape closes, page behind must not scroll, focus is
@@ -89,16 +109,26 @@ export function Header({ projects = [] }: HeaderProps) {
     };
   }, [mobileOpen]);
 
-  // Palette: lock scroll and inert the page underneath.
+  // Palette: lock scroll and inert everything underneath — main,
+  // header chrome and footer alike. The palette itself renders outside
+  // <header> (sibling in the fragment), so it stays interactive.
   useEffect(() => {
     if (!paletteOpen) return;
-    const main = document.getElementById("main-content") as HTMLElement & { inert?: boolean } | null;
+    const inertables = [
+      document.getElementById("main-content"),
+      document.querySelector(".site-header"),
+      document.querySelector(".site-footer"),
+    ].filter((el): el is HTMLElement & { inert?: boolean } => el !== null);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    if (main) main.inert = true;
+    inertables.forEach((el) => {
+      el.inert = true;
+    });
     return () => {
       document.body.style.overflow = previousOverflow;
-      if (main) main.inert = false;
+      inertables.forEach((el) => {
+        el.inert = false;
+      });
     };
   }, [paletteOpen]);
 
@@ -106,7 +136,7 @@ export function Header({ projects = [] }: HeaderProps) {
     <>
       <ScrollProgress />
       <header
-        className={`site-header-vt fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
+        className={`site-header site-header-vt fixed top-0 left-0 right-0 z-50 transition-colors duration-300 ${
           scrolled ? "bg-swiss/95 backdrop-blur-sm border-b border-charcoal" : "bg-transparent"
         }`}
         role="banner"
@@ -167,7 +197,7 @@ export function Header({ projects = [] }: HeaderProps) {
                 href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-cool transition-colors hover:text-accent"
+                className="text-slate transition-colors hover:text-accent"
                 aria-label="GitHub"
               >
                 <GitBranch className="h-4 w-4" aria-hidden="true" />
@@ -176,7 +206,7 @@ export function Header({ projects = [] }: HeaderProps) {
                 href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-cool transition-colors hover:text-accent"
+                className="text-slate transition-colors hover:text-accent"
                 aria-label="LinkedIn"
               >
                 <LinkIcon className="h-4 w-4" aria-hidden="true" />

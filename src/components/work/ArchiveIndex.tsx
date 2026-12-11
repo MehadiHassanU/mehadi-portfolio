@@ -9,6 +9,7 @@ import { ProjectPlate } from "./ProjectPlate";
 import type { Discipline, ProjectSummary } from "@/lib/projects";
 
 type Filter = "All" | Discipline;
+export type DisciplineFilter = Filter;
 
 const FILTERS: Filter[] = ["All", "Product", "Data & ML", "Systems", "Algorithms", "Research"];
 
@@ -17,8 +18,15 @@ const FILTERS: Filter[] = ["All", "Product", "Data & ML", "Systems", "Algorithms
  * reflow, a cursor-following plate preview on desktop, and tap-to-expand
  * rows on mobile. Filter counts are announced politely.
  */
-export function ArchiveIndex({ projects }: { projects: ProjectSummary[] }) {
-  const [filter, setFilter] = useState<Filter>("All");
+export function ArchiveIndex({
+  projects,
+  initialFilter = "All",
+}: {
+  projects: ProjectSummary[];
+  /** Seeded from ?discipline= by the server page when present. */
+  initialFilter?: DisciplineFilter;
+}) {
+  const [filter, setFilter] = useState<Filter>(initialFilter);
   const [preview, setPreview] = useState<ProjectSummary | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -40,11 +48,23 @@ export function ArchiveIndex({ projects }: { projects: ProjectSummary[] }) {
     [projects, filter]
   );
 
-  const movePreview = (clientX: number, clientY: number) => {
+  const movePreview = (clientX: number, clientY: number, snap = false) => {
     const maxX = window.innerWidth - 340;
     const maxY = window.innerHeight - 280;
-    rawX.set(Math.max(16, Math.min(clientX + 28, maxX)));
-    rawY.set(Math.max(16, Math.min(clientY - 60, maxY)));
+    const targetX = Math.max(16, Math.min(clientX + 28, maxX));
+    const targetY = Math.max(16, Math.min(clientY - 60, maxY));
+    if (snap) {
+      // Keyboard focus: appear at the row, don't spring in from off-screen.
+      // Jump the springs themselves — jumping only the source leaves the
+      // spring values behind at their -400 origin.
+      rawX.jump(targetX);
+      rawY.jump(targetY);
+      x.jump(targetX);
+      y.jump(targetY);
+    } else {
+      rawX.set(targetX);
+      rawY.set(targetY);
+    }
   };
 
   const onListMouseMove = (e: React.MouseEvent) => movePreview(e.clientX, e.clientY);
@@ -82,7 +102,7 @@ export function ArchiveIndex({ projects }: { projects: ProjectSummary[] }) {
                   : "border-silver text-slate hover:border-charcoal hover:text-charcoal"
               }`}
             >
-              {f} <span className={active ? "text-silver" : "text-cool"}>{counts.get(f)}</span>
+              {f} <span className={active ? "text-silver" : "text-slate"}>{counts.get(f)}</span>
             </button>
           );
         })}
@@ -114,8 +134,16 @@ export function ArchiveIndex({ projects }: { projects: ProjectSummary[] }) {
                   movePreview(e.clientX, e.clientY);
                   setPreview(project);
                 }}
-                onFocus={() => setPreview(project)}
-                onBlur={() => setPreview(null)}
+                onFocus={(e) => {
+                  // Keyboard focus has no cursor coordinates — park the
+                  // preview at the row's right edge, clamped on screen.
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  movePreview(rect.right - 340, rect.top + 24, true);
+                  setPreview(project);
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node)) setPreview(null);
+                }}
               >
                 <div className="group flex items-center gap-4 px-1 py-5 transition-colors hover:bg-silver/20 sm:gap-6 sm:px-3">
                   <span className="w-8 shrink-0 font-mono text-[12px] text-accent">

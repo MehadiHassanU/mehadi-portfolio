@@ -7,6 +7,7 @@ export const metadata = {
   title: "Contact — MD. Mehadi Hassan",
   description:
     "Get in touch with MD. Mehadi Hassan — Computer Science student exploring AI, data, and technology. Open to internships, collaborations, and research conversations for 2026.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

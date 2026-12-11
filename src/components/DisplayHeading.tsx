@@ -56,7 +56,7 @@ export function DisplayHeading({
       {lines.map((line, index) => (
         <motion.span
           key={index}
-          className="block overflow-hidden"
+          className="block overflow-hidden pb-[0.14em] -mb-[0.14em]"
           variants={{
             hidden: { opacity: 0, y: "100%" },
             visible: {
