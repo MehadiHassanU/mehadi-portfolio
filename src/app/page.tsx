@@ -1,40 +1,53 @@
 import { Header } from "@/components/Header";
-import { Hero } from "@/components/Hero";
-import { ProjectIndex } from "@/components/ProjectIndex";
-import { CuriosityTicker } from "@/components/CuriosityTicker";
-import { Experience } from "@/components/Experience";
-import { BeyondCode } from "@/components/BeyondCode";
-import { Contact } from "@/components/Contact";
 import { Footer } from "@/components/Footer";
-import { getProjectSummaries } from "@/lib/projects";
+import { Cover } from "@/components/home/Cover";
+import { SelectedWork } from "@/components/home/SelectedWork";
+import { Now } from "@/components/home/Now";
+import { Practice } from "@/components/home/Practice";
+import { OffTheClock } from "@/components/home/OffTheClock";
+import { Letter } from "@/components/home/Letter";
+import { getFeaturedProjects, getProjectSummaries } from "@/lib/projects";
+import { profile } from "@/lib/site";
 
 /**
- * The homepage is an argument, not a CV. It leads with the work, states the
- * professional context that produced it, and stops. About, Trajectory, Skills
- * and Education live at /background — they were competing with the projects for
- * attention and, being lists of nouns, they were winning.
+ * The homepage is an issue of a personal magazine: cover, selected work,
+ * now, practice, off the clock, and a closing letter. About, trajectory,
+ * skills and education live at /background, the longer version.
  */
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name,
+  jobTitle: "Computer Science Student",
+  description:
+    "Computer Science student at East West University exploring AI, data, software development, and technology entrepreneurship.",
+  email: profile.email,
+  telephone: profile.phoneDisplay,
+  url: "https://github.com/MehadiHassanU",
+  sameAs: [profile.github, profile.linkedin],
+  alumniOf: { "@type": "CollegeOrUniversity", name: profile.institution },
+  address: { "@type": "PostalAddress", addressLocality: "Dhaka", addressCountry: "BD" },
+};
+
 export default function Home() {
   const projects = getProjectSummaries();
-  const featured = projects.filter((project) => project.featured);
+  const featured = getFeaturedProjects();
+  const rest = projects.filter((p) => !p.featured);
 
   return (
     <>
-      <Header />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      />
+      <Header projects={projects} />
       <main id="main-content" className="flex-1 pt-16 lg:pt-20">
-        <Hero />
-        <ProjectIndex
-          projects={featured.length > 0 ? featured : projects}
-          label="01"
-          footerLink={{
-            href: "/work",
-            label: `All ${projects.length} projects`,
-          }}
-        />
-        <CuriosityTicker number="02" />
-        <Experience number="03" />
-        <BeyondCode number="04" />
-        <Contact number="05" />
+        <Cover />
+        <SelectedWork featured={featured} rest={rest} total={projects.length} />
+        <Now />
+        <Practice />
+        <OffTheClock />
+        <Letter number="05" />
       </main>
       <Footer />
     </>

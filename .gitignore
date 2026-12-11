@@ -42,3 +42,9 @@ next-env.d.ts
 
 # editor/agent workspace metadata (local only)
 .freebuff/
+.claude/
+.cloud-attachments/
+claude-remotion-skill/
+.superpowers/
+test-results/
+playwright-report/
