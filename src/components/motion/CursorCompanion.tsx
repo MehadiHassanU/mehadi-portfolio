@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { useFinePointer } from "./useFinePointer";
 
 /**
  * The red registration square that trails the pointer. Additive only —
@@ -10,7 +11,8 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/reac
  */
 export function CursorCompanion() {
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const [enabled, setEnabled] = useState(false);
+  const finePointer = useFinePointer();
+  const enabled = finePointer && !prefersReducedMotion;
   const [hovering, setHovering] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -20,10 +22,7 @@ export function CursorCompanion() {
   const springY = useSpring(y, { stiffness: 420, damping: 36, mass: 0.6 });
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
-    const fine = window.matchMedia("(pointer: fine)").matches;
-    if (!fine) return;
-    setEnabled(true);
+    if (!enabled) return;
 
     const onMove = (e: MouseEvent) => {
       x.set(e.clientX);
@@ -40,7 +39,7 @@ export function CursorCompanion() {
       window.removeEventListener("mousemove", onMove);
       document.documentElement.removeEventListener("mouseleave", onLeave);
     };
-  }, [prefersReducedMotion, x, y]);
+  }, [enabled, x, y]);
 
   if (!enabled || prefersReducedMotion) return null;
 

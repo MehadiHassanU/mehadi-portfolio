@@ -79,9 +79,9 @@ export function CaseStudySpread({ meta, slug, number, previous, next }: CaseStud
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 border border-charcoal px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.15em] text-charcoal transition-colors hover:border-accent hover:text-accent"
-                  aria-label={`View ${meta.title} on GitHub (external)`}
                 >
-                  View on GitHub <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  View on GitHub<span className="sr-only"> — {meta.title}, opens in new tab</span>{" "}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}
               {meta.demo && (
@@ -90,9 +90,9 @@ export function CaseStudySpread({ meta, slug, number, previous, next }: CaseStud
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-charcoal px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.15em] text-swiss transition-colors hover:bg-accent"
-                  aria-label={`Open the ${meta.title} live demo (external)`}
                 >
-                  Live Demo <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  Live Demo<span className="sr-only"> — {meta.title}, opens in new tab</span>{" "}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               )}
             </div>
@@ -164,11 +164,11 @@ export function CaseStudySpread({ meta, slug, number, previous, next }: CaseStud
           )}
         </div>
 
-        {/* Chapters with rail */}
-        <div className="col-span-12 mt-16 lg:mt-24">
+        {/* Chapters with rail — same grid row so the sticky rail can travel */}
+        <div className="col-span-12 mt-16 lg:col-span-3 lg:mt-24">
           <ChapterRail chapters={chapters.map((c) => ({ id: c.id, label: c.label }))} />
         </div>
-        <div className="col-span-12 mt-10 space-y-20 lg:col-span-9 lg:col-start-4 lg:mt-0 lg:space-y-24">
+        <div className="col-span-12 mt-10 space-y-20 lg:col-span-9 lg:col-start-4 lg:mt-24 lg:space-y-24">
           {chapters.map((chapter, i) => (
             <section key={chapter.id} id={chapter.id} aria-labelledby={`${chapter.id}-heading`}>
               <Reveal>

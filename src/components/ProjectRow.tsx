@@ -31,8 +31,8 @@ export function ProjectRow(project: ProjectRowProps) {
           href={`/work/${slug}`}
           transitionTypes={["nav-forward"]}
           className="block transition-transform duration-300 group-hover:-translate-y-1 lg:col-span-5"
-          aria-label={`Read the ${title} case study`}
         >
+          <span className="sr-only">Read the {title} case study:</span>
           <ProjectPlate
             project={{ slug, number, title, discipline, year }}
             shared
@@ -77,9 +77,8 @@ export function ProjectRow(project: ProjectRowProps) {
               href={`/work/${slug}`}
               transitionTypes={["nav-forward"]}
               className="inline-flex items-center gap-2 bg-charcoal px-5 py-3 font-mono text-[11px] uppercase tracking-[0.15em] text-swiss transition-colors hover:bg-accent group-hover:bg-accent group-focus-within:bg-accent"
-              aria-label={`Read the ${title} case study`}
             >
-              <span>Case Study</span>
+              <span>Case Study<span className="sr-only"> for {title}</span></span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             {github && (
@@ -88,9 +87,8 @@ export function ProjectRow(project: ProjectRowProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 border border-charcoal px-5 py-3 font-mono text-[11px] uppercase tracking-[0.15em] text-charcoal transition-colors hover:border-accent hover:text-accent group-hover:border-swiss group-hover:text-swiss group-focus-within:border-swiss group-focus-within:text-swiss"
-                aria-label={`View ${title} on GitHub (external)`}
               >
-                <span>Code</span>
+                <span>Code<span className="sr-only"> for {title} on GitHub, opens in new tab</span></span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             )}

@@ -125,13 +125,13 @@ export function ArchiveIndex({ projects }: { projects: ProjectSummary[] }) {
                     href={`/work/${project.slug}`}
                     transitionTypes={["nav-forward"]}
                     className="min-w-0 flex-1"
-                    aria-label={`Read the ${project.title} case study`}
                   >
                     <span className="block font-display text-section font-medium leading-tight text-charcoal transition-colors group-hover:text-accent">
                       {project.title}
                     </span>
                     <span className="mt-0.5 block truncate font-body text-body-sm text-slate">
                       {project.subtitle}
+                      <span className="sr-only"> — read the case study</span>
                     </span>
                   </Link>
                   <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.15em] text-slate md:block">

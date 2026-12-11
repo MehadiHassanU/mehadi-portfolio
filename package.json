@@ -7,7 +7,11 @@
     "build": "next build && npm run verify:tokens",
     "verify:tokens": "node scripts/verify-tokens.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "playwright test e2e/visual.spec.ts --update-snapshots",
+    "lighthouse": "lighthouse http://localhost:3101/ --output=html --output=json --output-path=./lighthouse-report/home --chrome-flags=--headless=new --only-categories=performance,accessibility,best-practices,seo --view=false"
   },
   "dependencies": {
     "gray-matter": "4.0.3",
@@ -18,12 +22,15 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.2",
+    "lighthouse": "^13.8.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

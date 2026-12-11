@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main, personal-edition]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build (+ token verifier)
+        run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright (smoke + interactions + axe + visual)
+        run: npm run test:e2e
+        env:
+          CI: true
+
+      - name: Lighthouse
+        run: |
+          npm run start -- -p 3101 &
+          npx wait-on http://localhost:3101 --timeout 60000 || true
+          npx lighthouse http://localhost:3101/ \
+            --output=json --output-path=./lighthouse-home \
+            --chrome-flags="--headless=new --no-sandbox" \
+            --only-categories=performance,accessibility,best-practices,seo \
+            --throttling-method=devtools
+        continue-on-error: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports
+          path: |
+            playwright-report/
+            test-results/
+            lighthouse-home*.json
+          retention-days: 14

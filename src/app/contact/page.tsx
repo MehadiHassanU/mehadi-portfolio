@@ -15,7 +15,7 @@ export default function ContactPage() {
       <Header projects={getProjectSummaries()} />
       <main id="main-content" className="flex-1 pt-20">
         {/** Sole section on this route, so it is 01 rather than the homepage 05. */}
-        <Letter number="01" />
+        <Letter number="01" headingAs="h1" />
       </main>
       <Footer />
     </>

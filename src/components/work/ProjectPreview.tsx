@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useSpring } from "motion/react";
-import { useEffect, useState } from "react";
+import { useFinePointer } from "../motion/useFinePointer";
 import { ProjectPlate } from "./ProjectPlate";
 import type { ProjectSummary } from "@/lib/projects";
 
@@ -21,11 +21,7 @@ export function ProjectPreview({
   y: ReturnType<typeof useSpring>;
 }) {
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const [finePointer, setFinePointer] = useState(false);
-
-  useEffect(() => {
-    setFinePointer(window.matchMedia("(pointer: fine)").matches);
-  }, []);
+  const finePointer = useFinePointer();
 
   if (!project || !finePointer || prefersReducedMotion) return null;
 

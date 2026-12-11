@@ -1,27 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { SectionLabel } from "../SectionLabel";
 import { LineReveal } from "../motion/LineReveal";
 import { Reveal } from "../motion/Reveal";
 import { nowItems, profile } from "@/lib/site";
 
-function DhakaClock() {
-  const [time, setTime] = useState<string | null>(null);
+function formatDhakaTime() {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: profile.timezone,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).format(new Date());
+}
 
-  useEffect(() => {
-    const format = () =>
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone: profile.timezone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      }).format(new Date());
-    setTime(format());
-    const id = window.setInterval(() => setTime(format()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+function subscribeToSecond(onChange: () => void) {
+  const id = window.setInterval(onChange, 1000);
+  return () => window.clearInterval(id);
+}
+
+/**
+ * Live Dhaka time. useSyncExternalStore keeps SSR/hydration honest:
+ * the server snapshot is null, the client supplies the ticking value.
+ */
+function DhakaClock() {
+  const time = useSyncExternalStore(subscribeToSecond, formatDhakaTime, () => null);
 
   return (
     <span aria-label={time ? `Local time in Dhaka: ${time}` : undefined}>

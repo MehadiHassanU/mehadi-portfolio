@@ -23,6 +23,9 @@ const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
+  // Mono is chrome (labels, folios), not the LCP element — swap is fine
+  // and keeping it out of the preload set leaves bandwidth for Inter/Serif.
+  preload: false,
 });
 
 const title = "MD. Mehadi Hassan — Computer Science, AI, Data & Technology";

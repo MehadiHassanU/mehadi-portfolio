@@ -152,10 +152,10 @@ export function Header({ projects = [] }: HeaderProps) {
               ref={searchButtonRef}
               type="button"
               onClick={() => setPaletteOpen(true)}
-              aria-label="Open command palette"
               aria-haspopup="dialog"
               className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.15em] text-slate transition-colors hover:text-accent sm:inline-flex"
             >
+              <span className="sr-only">Open command palette</span>
               <Search className="h-4 w-4" aria-hidden="true" />
               <kbd className="border border-silver px-1.5 py-0.5 text-[10px]">⌘K</kbd>
             </button>

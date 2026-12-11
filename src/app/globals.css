@@ -155,8 +155,8 @@ article[id] {
 /* Author Plate — dot-matrix monogram. The dot field is clipped to the glyph
    shape, so the letters are literally made of registration dots. */
 .author-dots {
-  background-image: radial-gradient(currentColor 1.7px, transparent 1.8px);
-  background-size: 10px 10px;
+  background-image: radial-gradient(currentColor 3px, transparent 3.1px);
+  background-size: 7px 7px;
   background-position: 0 0;
   -webkit-background-clip: text;
   background-clip: text;

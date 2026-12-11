@@ -142,7 +142,7 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
     ];
 
     return [...go, ...projectItems, ...actions];
-  }, [projects, navigate, onClose]);
+  }, [projects, navigate, onClose, router]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -154,16 +154,21 @@ export function CommandPalette({ open, onClose, projects }: CommandPaletteProps)
     });
   }, [items, query]);
 
-  useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActiveIndex(0);
-      const t = window.setTimeout(() => inputRef.current?.focus(), 30);
-      return () => window.clearTimeout(t);
-    }
-  }, [open]);
+  // This component mounts fresh on every open (the header renders it
+  // conditionally), so query/activeIndex already start reset. Resetting
+  // the active row when the query changes uses the render-adjustment
+  // pattern React recommends instead of an effect.
+  const [prevQuery, setPrevQuery] = useState(query);
+  if (query !== prevQuery) {
+    setPrevQuery(query);
+    setActiveIndex(0);
+  }
 
-  useEffect(() => setActiveIndex(0), [query]);
+  useEffect(() => {
+    if (!open) return;
+    const t = window.setTimeout(() => inputRef.current?.focus(), 30);
+    return () => window.clearTimeout(t);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;

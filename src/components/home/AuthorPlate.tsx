@@ -24,7 +24,7 @@ export function AuthorPlate() {
       <div className="flex aspect-[4/5] items-center justify-center px-6">
         <span
           aria-hidden="true"
-          className="author-dots select-none font-display text-[clamp(5.5rem,14vw,9rem)] font-medium leading-none"
+          className="author-dots select-none font-display text-[clamp(7rem,19vw,12rem)] font-medium leading-none"
         >
           MH
         </span>
